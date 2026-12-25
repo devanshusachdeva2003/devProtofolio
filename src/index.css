@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-primary: #F6F2EA;
+    --bg-elevated: #FBF9F5;
+    --bg-card: #EFE9DC;
+    --ink-primary: #141311;
+    --ink-muted: #575048;
+    --border-subtle: rgba(20, 19, 17, 0.11);
+    --accent-primary: #C84B31;
+    --accent-brass: #B8863B;
+    --accent-sage: #4F6D5A;
+  }
+
+  html.dark {
+    --bg-primary: #0D0D0F;
+    --bg-elevated: #151518;
+    --bg-card: #1D1C20;
+    --ink-primary: #F3EFE6;
+    --ink-muted: #A19A90;
+    --border-subtle: rgba(243, 239, 230, 0.12);
+    --accent-primary: #E26D52;
+    --accent-brass: #E0A952;
+    --accent-sage: #749680;
+  }
+
+  html {
+    background-color: var(--bg-primary);
+    color: var(--ink-primary);
+    font-family: 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.01em;
+    transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--bg-primary);
+    color: var(--ink-primary);
+  }
+}
+
+.grain-overlay {
+  background-image: radial-gradient(
+    rgba(128, 120, 108, 0.12) 1px,
+    transparent 0
+  );
+  background-size: 24px 24px;
+}
+
+.flip-perspective {
+  perspective: 1400px;
+}
+
+.flip-leaf {
+  transform-style: preserve-3d;
+  transform-origin: top center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
