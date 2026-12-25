@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { portfolioData } from '../data/portfolioData';
 import { useReducedMotion } from '../hooks/useReducedMotion';
@@ -9,7 +9,6 @@ const SPIRAL_RINGS = Array.from({ length: 9 });
 export default function SpiralFlipCalendar() {
   const reducedMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
   const leafRef = useRef(null);
   const isFlippingRef = useRef(false);
 
@@ -17,7 +16,7 @@ export default function SpiralFlipCalendar() {
   const currentRole = ROLES[index];
   const upcomingRole = ROLES[nextIndex];
 
-  const triggerFlip = () => {
+  const triggerFlip = useCallback(() => {
     if (isFlippingRef.current) return;
 
     if (reducedMotion || !leafRef.current) {
@@ -29,11 +28,11 @@ export default function SpiralFlipCalendar() {
     const leaf = leafRef.current;
 
     gsap.killTweensOf(leaf);
-    gsap.set(leaf, { rotateX: 0, opacity: 1 });
+    gsap.set(leaf, { rotateX: 0, opacity: 1, boxShadow: '0 10px 25px rgba(0,0,0,0.08)' });
 
     gsap.to(leaf, {
       rotateX: -165,
-      opacity: 0.15,
+      opacity: 0.1,
       duration: 0.72,
       ease: 'power2.inOut',
       onComplete: () => {
@@ -42,23 +41,21 @@ export default function SpiralFlipCalendar() {
         isFlippingRef.current = false;
       },
     });
-  };
+  }, [reducedMotion]);
 
   useEffect(() => {
-    if (isPaused) return;
+    isFlippingRef.current = false;
     const timer = setInterval(() => {
       triggerFlip();
-    }, 2800);
-    return () => clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index, isPaused, reducedMotion]);
+    }, 2600);
+    return () => {
+      clearInterval(timer);
+      isFlippingRef.current = false;
+    };
+  }, [triggerFlip]);
 
   return (
-    <div
-      className="relative mt-4 w-full max-w-xl select-none"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-    >
+    <div className="relative mt-4 w-full max-w-xl select-none">
       {/* Twin-wire spiral binding along the top */}
       <div
         aria-hidden="true"
@@ -66,9 +63,7 @@ export default function SpiralFlipCalendar() {
       >
         {SPIRAL_RINGS.map((_, i) => (
           <div key={i} className="flex flex-col items-center">
-            {/* Wire loop */}
             <div className="h-6 w-2.5 rounded-full border-2 border-brass dark:border-brass-light bg-transparent shadow-sm" />
-            {/* Punched hole in cardstock */}
             <div className="-mt-1.5 h-2 w-2 rounded-full bg-[var(--bg-primary)] ring-1 ring-[var(--border-subtle)]" />
           </div>
         ))}
@@ -81,7 +76,6 @@ export default function SpiralFlipCalendar() {
         aria-label={`Current role: ${currentRole.title}. Click to flip to next role.`}
         className="flip-perspective group relative block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta rounded-2xl"
       >
-        {/* Stacked paper thickness underneath */}
         <div
           aria-hidden="true"
           className="absolute inset-x-2 -bottom-2 h-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-sm"
@@ -91,13 +85,13 @@ export default function SpiralFlipCalendar() {
           className="absolute inset-x-1 -bottom-1 h-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)]"
         />
 
-        {/* Underlying next page (revealed during flip) */}
+        {/* Underlying next page */}
         <div className="relative rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-6 pt-7 pb-6 sm:px-8 sm:pt-8 sm:pb-7 shadow-md">
           <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
             <span>{upcomingRole.tag}</span>
-            <span>Click to flip</span>
+            <span>Auto-flipping · Click</span>
           </div>
-          <div className="mt-2 font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-terracotta dark:text-brass-light">
+          <div className="mt-2 font-display text-2xl sm:text-4xl font-bold tracking-tight text-terracotta dark:text-brass-light">
             {upcomingRole.title}
           </div>
           <div className="mt-2 font-mono text-xs text-[var(--ink-muted)]">
@@ -113,11 +107,11 @@ export default function SpiralFlipCalendar() {
           <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
             <span>{currentRole.tag}</span>
             <span className="flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-terracotta dark:bg-brass-light" />
+              <span className="h-1.5 w-1.5 rounded-full bg-terracotta dark:bg-brass-light animate-pulse" />
               0{index + 1} / 0{ROLES.length}
             </span>
           </div>
-          <div className="mt-2 font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-terracotta dark:text-brass-light">
+          <div className="mt-2 font-display text-2xl sm:text-4xl font-bold tracking-tight text-terracotta dark:text-brass-light">
             {currentRole.title}
           </div>
           <div className="mt-2 font-mono text-xs text-[var(--ink-muted)]">

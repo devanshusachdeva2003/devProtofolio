@@ -56,6 +56,19 @@ export default function JourneySection() {
     const ctx = gsap.context(() => {
       itemRefs.current.forEach((el, idx) => {
         if (!el) return;
+        if (!reducedMotion) {
+          gsap.from(el, {
+            x: 24,
+            duration: 0.65,
+            ease: 'power3.out',
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 82%',
+              once: true,
+            },
+          });
+        }
         ScrollTrigger.create({
           trigger: el,
           start: 'top 58%',
@@ -67,7 +80,7 @@ export default function JourneySection() {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [reducedMotion]);
 
   const activeYear = items[activeIdx]?.year ?? '2026';
 

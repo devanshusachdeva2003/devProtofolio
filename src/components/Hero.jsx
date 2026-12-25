@@ -30,6 +30,13 @@ export default function Hero({ onNavigate }) {
         ease: 'power3.out',
         clearProps: 'transform',
       });
+      gsap.to('.hero-portrait-float', {
+        y: -8,
+        duration: 3.2,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      });
     }, heroRef);
     return () => ctx.revert();
   }, [reducedMotion]);
@@ -113,7 +120,7 @@ export default function Hero({ onNavigate }) {
 
           {/* Right Column: Cut-out Photo Frame */}
           <div className="hero-portrait lg:col-span-5 flex justify-center lg:justify-end">
-            <div className="relative w-full max-w-[380px]">
+            <div className="hero-portrait-float relative w-full max-w-[380px]">
               {/* Architectural Jaipur Jharokha / Arch Backdrop */}
               <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-[190px] rounded-b-3xl border border-[var(--border-subtle)] bg-gradient-to-b from-terracotta/15 via-brass/10 to-[var(--bg-card)] shadow-xl">
                 {/* Decorative inner arch line */}
