@@ -1,0 +1,16 @@
+{
+  "name": "Devanshu Sachdeva — Full Stack Developer",
+  "short_name": "Devanshu",
+  "description": "Portfolio of Devanshu Sachdeva, Full Stack Developer (MERN & Next.js) based in Jaipur, India.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F6F2EA",
+  "theme_color": "#C84B31",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
