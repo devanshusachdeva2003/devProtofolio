@@ -17,7 +17,7 @@ function PortalImage({ screenshotSrc, active }) {
         map={texture}
         toneMapped={false}
         transparent
-        opacity={active ? 1 : 0.3}
+        opacity={active ? 1 : 0.28}
       />
     </mesh>
   );
@@ -26,13 +26,12 @@ function PortalImage({ screenshotSrc, active }) {
 function PortalScreen({ screenshotSrc, active, glowColor }) {
   return (
     <group position={[0, 0, -0.18]}>
-      {/* Warm volumetric glow backing */}
       <mesh position={[0, 0, -0.02]}>
         <planeGeometry args={[1.76, 3.06]} />
         <meshBasicMaterial
           color={glowColor}
           transparent
-          opacity={active ? 0.55 : 0.1}
+          opacity={active ? 0.52 : 0.08}
         />
       </mesh>
       {screenshotSrc && (
@@ -55,7 +54,7 @@ function IndividualDoorDetails({ project, hovered, dimmed }) {
           <meshStandardMaterial
             color="#99F6E4"
             emissive="#14B8A6"
-            emissiveIntensity={hovered ? 1.15 : dimmed ? 0.05 : 0.35}
+            emissiveIntensity={hovered ? 1.1 : dimmed ? 0.05 : 0.32}
             roughness={0.14}
             metalness={0.12}
             transparent
@@ -67,7 +66,7 @@ function IndividualDoorDetails({ project, hovered, dimmed }) {
           <meshStandardMaterial
             color="#F97316"
             emissive="#F97316"
-            emissiveIntensity={hovered ? 2.2 : dimmed ? 0.15 : 0.85}
+            emissiveIntensity={hovered ? 2.1 : dimmed ? 0.15 : 0.8}
           />
         </mesh>
       </>
@@ -115,7 +114,8 @@ function DoorMesh({
   isFocused,
   isOpening,
   hoveredIndex,
-  onHoverChange,
+  onHoverEnter,
+  onHoverLeave,
   onSelect,
   isDark,
 }) {
@@ -127,61 +127,61 @@ function DoorMesh({
 
   const isHovered = hoveredIndex === index;
   const isAnotherHovered = hoveredIndex !== null && hoveredIndex !== index;
-  const targetAngle = isOpening ? -1.9 : isHovered ? -0.48 : 0;
+  const targetAngle = isOpening ? -1.9 : isHovered ? -0.46 : 0;
 
   useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
+
     if (pivotRef.current) {
       pivotRef.current.rotation.y = THREE.MathUtils.damp(
         pivotRef.current.rotation.y,
         targetAngle,
-        isOpening ? 5.5 : 7.5,
-        delta
+        isOpening ? 5 : 6.2,
+        dt
       );
     }
     if (groupRef.current) {
-      // Subtle forward pop on hovered door, gentle recede on shadowed doors
-      const targetZ = isHovered ? 0.22 : isAnotherHovered ? -0.25 : 0;
+      const targetZ = isHovered ? 0.2 : isAnotherHovered ? -0.22 : 0;
       groupRef.current.position.z = THREE.MathUtils.damp(
         groupRef.current.position.z,
         targetZ,
-        6,
-        delta
+        5.5,
+        dt
       );
     }
     if (lightRef.current) {
       const targetIntensity = isOpening
         ? 10
         : isHovered
-          ? 5.5
+          ? 5.2
           : isAnotherHovered
             ? 0.05
             : isFocused
-              ? 1.4
+              ? 1.35
               : 0.25;
       lightRef.current.intensity = THREE.MathUtils.damp(
         lightRef.current.intensity,
         targetIntensity,
-        6,
-        delta
+        5.5,
+        dt
       );
     }
     if (floorGlowRef.current) {
-      const targetOpacity = isOpening ? 0.55 : isHovered ? 0.38 : 0;
+      const targetOpacity = isOpening ? 0.52 : isHovered ? 0.35 : 0;
       floorGlowRef.current.opacity = THREE.MathUtils.damp(
         floorGlowRef.current.opacity,
         targetOpacity,
-        6,
-        delta
+        5.5,
+        dt
       );
     }
     if (shadowVeilRef.current) {
-      // Darken other doors smoothly with a soft shadow veil when one door is hovered
-      const targetVeil = isAnotherHovered ? 0.62 : 0;
+      const targetVeil = isAnotherHovered ? 0.58 : 0;
       shadowVeilRef.current.opacity = THREE.MathUtils.damp(
         shadowVeilRef.current.opacity,
         targetVeil,
-        7,
-        delta
+        6,
+        dt
       );
     }
   });
@@ -192,7 +192,6 @@ function DoorMesh({
 
   return (
     <group ref={groupRef} position={[xPos, 0, 0]}>
-      {/* Warm light spilling out from behind the door */}
       <pointLight
         ref={lightRef}
         position={[0, 0.25, -0.45]}
@@ -202,7 +201,6 @@ function DoorMesh({
         decay={2}
       />
 
-      {/* Floor light spill */}
       <mesh position={[0.1, -1.6, 0.85]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[1.9, 2.2]} />
         <meshBasicMaterial
@@ -232,7 +230,6 @@ function DoorMesh({
         <boxGeometry args={[2.06, 0.18, 0.32]} />
         <meshStandardMaterial color={frameColor} roughness={0.55} metalness={0.22} />
       </mesh>
-      {/* Top Crown Accent */}
       <mesh position={[0, 1.7, 0.04]}>
         <boxGeometry args={[2.2, 0.09, 0.38]} />
         <meshStandardMaterial color={brassColor} roughness={0.35} metalness={0.75} />
@@ -244,12 +241,12 @@ function DoorMesh({
         position={[-0.82, 0, 0.04]}
         onPointerOver={(e) => {
           e.stopPropagation();
-          onHoverChange(index);
+          onHoverEnter(index);
           document.body.style.cursor = 'pointer';
         }}
         onPointerOut={(e) => {
           e.stopPropagation();
-          onHoverChange(null);
+          onHoverLeave();
           document.body.style.cursor = 'auto';
         }}
         onClick={(e) => {
@@ -273,7 +270,6 @@ function DoorMesh({
           dimmed={isAnotherHovered}
         />
 
-        {/* Brass Nameplate */}
         <mesh position={[0.82, 0.72, 0.08]}>
           <boxGeometry args={[1.16, 0.35, 0.026]} />
           <meshStandardMaterial color={brassColor} roughness={0.22} metalness={0.88} />
@@ -290,7 +286,6 @@ function DoorMesh({
           {project.name.toUpperCase()}
         </Text>
 
-        {/* Door Number Plate */}
         <Text
           position={[0.82, 1.18, 0.078]}
           fontSize={0.11}
@@ -301,7 +296,6 @@ function DoorMesh({
           {project.plateNumber}
         </Text>
 
-        {/* Brass Handle */}
         <mesh position={[1.44, -0.08, 0.074]}>
           <boxGeometry args={[0.08, 0.28, 0.02]} />
           <meshStandardMaterial color={brassColor} roughness={0.22} metalness={0.9} />
@@ -327,9 +321,26 @@ function DoorMesh({
   );
 }
 
-function CameraRig({ activeIndex, hoveredIndex, openingIndex, onFlightComplete }) {
+function SceneRig({
+  activeIndex,
+  hoveredIndex,
+  openingIndex,
+  isDark,
+  onFlightComplete,
+}) {
   const { camera } = useThree();
   const isFlyingRef = useRef(false);
+  const lookAtXRef = useRef(0);
+  const ambientRef = useRef();
+  const dirLightRef = useRef();
+  const spotRef = useRef();
+  const spotTargetRef = useRef(new THREE.Object3D());
+
+  useEffect(() => {
+    if (spotRef.current) {
+      spotRef.current.target = spotTargetRef.current;
+    }
+  }, []);
 
   useEffect(() => {
     if (openingIndex === null || openingIndex === undefined) {
@@ -379,22 +390,84 @@ function CameraRig({ activeIndex, hoveredIndex, openingIndex, onFlightComplete }
   }, [openingIndex, camera, onFlightComplete]);
 
   useFrame((_, delta) => {
-    if (isFlyingRef.current) return;
+    const dt = Math.min(delta, 0.05);
     const focusIdx = hoveredIndex !== null ? hoveredIndex : activeIndex;
     const targetX = DOOR_POSITIONS[focusIdx] ?? 0;
-    const targetZ = hoveredIndex !== null ? 4.95 : 5.25;
 
-    camera.position.x = THREE.MathUtils.damp(camera.position.x, targetX, 4.5, delta);
-    camera.position.y = THREE.MathUtils.damp(camera.position.y, 0.15, 4.5, delta);
-    camera.position.z = THREE.MathUtils.damp(camera.position.z, targetZ, 4.5, delta);
+    // Smooth ambient & directional lighting transitions (no shader pop)
+    if (ambientRef.current) {
+      const targetAmbient =
+        hoveredIndex !== null ? (isDark ? 0.25 : 0.42) : isDark ? 0.58 : 0.9;
+      ambientRef.current.intensity = THREE.MathUtils.damp(
+        ambientRef.current.intensity,
+        targetAmbient,
+        5,
+        dt
+      );
+    }
+    if (dirLightRef.current) {
+      const targetDir =
+        hoveredIndex !== null ? 0.75 : isDark ? 1.15 : 1.5;
+      dirLightRef.current.intensity = THREE.MathUtils.damp(
+        dirLightRef.current.intensity,
+        targetDir,
+        5,
+        dt
+      );
+    }
+    if (spotRef.current) {
+      const targetSpotIntensity = hoveredIndex !== null ? 15 : 0;
+      spotRef.current.intensity = THREE.MathUtils.damp(
+        spotRef.current.intensity,
+        targetSpotIntensity,
+        6,
+        dt
+      );
+      spotRef.current.position.x = THREE.MathUtils.damp(
+        spotRef.current.position.x,
+        targetX,
+        6,
+        dt
+      );
+      spotTargetRef.current.position.x = spotRef.current.position.x;
+      spotTargetRef.current.updateMatrixWorld();
+    }
+
+    if (isFlyingRef.current) return;
+
+    const targetZ = hoveredIndex !== null ? 4.98 : 5.25;
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, targetX, 3.8, dt);
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, 0.15, 3.8, dt);
+    camera.position.z = THREE.MathUtils.damp(camera.position.z, targetZ, 3.8, dt);
+    lookAtXRef.current = THREE.MathUtils.damp(lookAtXRef.current, targetX, 4.2, dt);
+
     if (Math.abs(camera.fov - 44) > 0.05) {
-      camera.fov = THREE.MathUtils.damp(camera.fov, 44, 5, delta);
+      camera.fov = THREE.MathUtils.damp(camera.fov, 44, 5, dt);
       camera.updateProjectionMatrix();
     }
-    camera.lookAt(camera.position.x, 0.05, 0);
+    camera.lookAt(lookAtXRef.current, 0.05, 0);
   });
 
-  return null;
+  return (
+    <>
+      <ambientLight ref={ambientRef} intensity={isDark ? 0.58 : 0.9} />
+      <directionalLight
+        ref={dirLightRef}
+        position={[4, 6, 6]}
+        intensity={isDark ? 1.15 : 1.5}
+      />
+      <directionalLight position={[-4, 3, 4]} intensity={0.45} color="#FFE0B2" />
+      <primitive object={spotTargetRef.current} />
+      <spotLight
+        ref={spotRef}
+        position={[0, 3.8, 3.6]}
+        angle={0.42}
+        penumbra={0.68}
+        intensity={0}
+        color="#FFF5E1"
+      />
+    </>
+  );
 }
 
 export default function DoorsCanvas({
@@ -406,6 +479,29 @@ export default function DoorsCanvas({
   onFlightComplete,
 }) {
   const [hoveredIndex, setHoveredIndex] = useState(null);
+  const leaveTimerRef = useRef(null);
+
+  const handleHoverEnter = (idx) => {
+    if (leaveTimerRef.current) {
+      clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
+    }
+    setHoveredIndex(idx);
+  };
+
+  const handleHoverLeave = () => {
+    if (leaveTimerRef.current) clearTimeout(leaveTimerRef.current);
+    // Short grace window so moving between adjacent doors glides directly without snapping back
+    leaveTimerRef.current = setTimeout(() => {
+      setHoveredIndex(null);
+    }, 75);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (leaveTimerRef.current) clearTimeout(leaveTimerRef.current);
+    };
+  }, []);
 
   return (
     <Canvas
@@ -414,29 +510,6 @@ export default function DoorsCanvas({
       gl={{ antialias: true, alpha: true }}
       className="h-full w-full"
     >
-      {/* Dim ambient light when a door is hovered so the hovered door pops dramatically */}
-      <ambientLight
-        intensity={
-          hoveredIndex !== null ? (isDark ? 0.25 : 0.4) : isDark ? 0.58 : 0.9
-        }
-      />
-      <directionalLight
-        position={[4, 6, 6]}
-        intensity={hoveredIndex !== null ? 0.75 : isDark ? 1.15 : 1.5}
-      />
-      <directionalLight position={[-4, 3, 4]} intensity={0.45} color="#FFE0B2" />
-
-      {/* Focused spotlight on the hovered door */}
-      {hoveredIndex !== null && (
-        <spotLight
-          position={[DOOR_POSITIONS[hoveredIndex], 3.8, 3.6]}
-          angle={0.42}
-          penumbra={0.65}
-          intensity={14}
-          color="#FFF5E1"
-        />
-      )}
-
       <mesh position={[0, -1.62, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[22, 12]} />
         <meshStandardMaterial
@@ -455,15 +528,17 @@ export default function DoorsCanvas({
           isOpening={openingIndex === idx}
           hoveredIndex={hoveredIndex}
           isDark={isDark}
-          onHoverChange={setHoveredIndex}
+          onHoverEnter={handleHoverEnter}
+          onHoverLeave={handleHoverLeave}
           onSelect={onSelectDoor}
         />
       ))}
 
-      <CameraRig
+      <SceneRig
         activeIndex={activeIndex}
         hoveredIndex={hoveredIndex}
         openingIndex={openingIndex}
+        isDark={isDark}
         onFlightComplete={onFlightComplete}
       />
     </Canvas>

@@ -34,8 +34,8 @@ export default function App() {
     if (reducedMotion) return;
 
     const lenis = new Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.085,
+      wheelMultiplier: 0.95,
       smoothWheel: true,
     });
     lenisRef.current = lenis;
