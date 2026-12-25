@@ -81,7 +81,7 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen grain-overlay">
+    <div className="relative min-h-screen">
       <Navbar
         isDark={isDark}
         onToggleTheme={() => setIsDark((prev) => !prev)}

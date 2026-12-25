@@ -43,14 +43,6 @@
   }
 }
 
-.grain-overlay {
-  background-image: radial-gradient(
-    rgba(128, 120, 108, 0.12) 1px,
-    transparent 0
-  );
-  background-size: 24px 24px;
-}
-
 .flip-perspective {
   perspective: 1400px;
 }
