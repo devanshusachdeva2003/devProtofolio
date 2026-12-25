@@ -123,12 +123,18 @@ export default function Hero({ onNavigate }) {
                 />
 
                 {!imgError ? (
-                  <img
-                    src={portfolioData.person.photoSrc}
-                    alt={`${portfolioData.person.name} — ${portfolioData.person.role}`}
-                    onError={() => setImgError(true)}
-                    className="relative z-10 h-full w-full object-cover object-top"
-                  />
+                  <>
+                    <img
+                      src={portfolioData.person.photoSrc}
+                      alt={`${portfolioData.person.name} — ${portfolioData.person.role}`}
+                      onError={() => setImgError(true)}
+                      className="relative z-10 h-full w-full object-cover object-[center_14%] scale-[1.04] contrast-[1.03] saturate-[0.96]"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 bg-gradient-to-t from-sand-950/35 via-sand-950/10 to-transparent"
+                    />
+                  </>
                 ) : (
                   /* Bespoke fallback until cut-out photo is placed at public/images/devanshu-cutout.png */
                   <div className="relative z-10 flex h-full w-full flex-col items-center justify-center p-8 text-center">
@@ -152,13 +158,16 @@ export default function Hero({ onNavigate }) {
               </div>
 
               {/* Floating Location & Role Tag */}
-              <div className="absolute -bottom-4 left-6 right-6 z-20 flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/95 px-4 py-3 shadow-lg backdrop-blur-md">
+              <div className="absolute -bottom-5 left-5 right-5 z-20 flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-5 py-3.5 shadow-xl">
                 <div>
                   <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
                     Based in
                   </div>
-                  <div className="text-xs font-semibold">Jaipur, Rajasthan</div>
+                  <div className="text-xs font-semibold text-[var(--ink-primary)]">
+                    Jaipur, Rajasthan
+                  </div>
                 </div>
+                <div className="h-6 w-px bg-[var(--border-subtle)]" />
                 <div className="text-right">
                   <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
                     Focus
