@@ -45,8 +45,12 @@ export default function Navbar({ isDark, onToggleTheme, onNavigate }) {
           onClick={(e) => handleLinkClick(e, '#hero')}
           className="group flex items-center gap-3 focus:outline-none"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] font-display text-sm font-bold tracking-tight transition-transform duration-300 group-hover:scale-105">
-            DS
+          <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-[var(--border-subtle)] bg-black shadow-sm transition-transform duration-300 group-hover:scale-105">
+            <img
+              src="/images/ds-logo.jpg"
+              alt="DS Logo"
+              className="h-full w-full object-cover"
+            />
           </span>
           <div className="hidden sm:flex flex-col leading-none">
             <span className="font-display text-sm font-semibold tracking-tight">
