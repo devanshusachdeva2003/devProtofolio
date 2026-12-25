@@ -6,7 +6,7 @@ export const portfolioData = {
     location: 'Jaipur, India',
     timezone: 'Asia/Kolkata',
     email: 'devanshusachdeva2003@gmail.com',
-    photoSrc: '/images/devanshu-cutout.png',
+    photoSrc: '/images/devanshu-photo.jpg',
     summary:
       'Full Stack Developer with a completed Master of Computer Applications (MCA) and hands-on experience building web applications with the MERN stack, Next.js, and TypeScript. Comfortable across RESTful APIs, JWT role-based access control, real-time systems, and Progressive Web Apps.',
     achievement:

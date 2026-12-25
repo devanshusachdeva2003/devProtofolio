@@ -127,7 +127,7 @@ export default function Hero({ onNavigate }) {
                     src={portfolioData.person.photoSrc}
                     alt={`${portfolioData.person.name} — ${portfolioData.person.role}`}
                     onError={() => setImgError(true)}
-                    className="relative z-10 h-full w-full object-contain object-bottom pt-4 drop-shadow-[0_18px_28px_rgba(0,0,0,0.22)]"
+                    className="relative z-10 h-full w-full object-cover object-top"
                   />
                 ) : (
                   /* Bespoke fallback until cut-out photo is placed at public/images/devanshu-cutout.png */
